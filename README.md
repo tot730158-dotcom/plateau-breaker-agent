@@ -40,8 +40,9 @@ reasoning shown, and with you approving every change.
 
 - Your workout data is **never used to train AI models**.
 - Your data is **never sold or shared** with third parties.
-- Analysis is a deterministic rules engine over your logged data — every
-  number is reproducible and auditable.
+- It is a guardrailed hybrid agent: the measurement layer is deterministic
+  (every number reproducible, zero hallucination), while the agent layer
+  is event-driven and writes only what you approve.
 - Disconnect at any time by revoking the app in Hevy; stored access
   tokens are deleted on disconnect.
 - Note: Hevy caps free accounts at 4 routines. If you are at the cap,

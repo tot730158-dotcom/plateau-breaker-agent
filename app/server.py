@@ -60,6 +60,8 @@ class H(BaseHTTPRequestHandler):
         if path == "/privacy":
             return self._send(ui_mod._page(
                 ui_mod.PRIVACY_HTML + "<p><a href='/'>Back</a></p>"))
+        if path == "/demo":
+            return self._send(product.demo_page())
         if path == "/oauth/start":
             location, state = product.oauth_start()
             return self._redirect(location, [

@@ -56,10 +56,16 @@ def landing() -> bytes:
         "create a NEW routine — your existing routines are never edited.</p>"
         "<p style='margin:22px 0'><a href='/oauth/start' "
         "style='font-size:17px;padding:12px 22px;background:#111;color:#fff;"
-        "border-radius:8px;text-decoration:none'>Connect your Hevy account</a></p>"
+        "border-radius:8px;text-decoration:none'>Connect your Hevy account</a> "
+        "<a href='/demo' style='font-size:15px;padding:12px 18px;"
+        "border:1px solid #111;color:#111;border-radius:8px;"
+        "text-decoration:none'>See a live sample analysis</a></p>"
         "<p style='font-size:13px;color:#555'>Your data is never used to train "
-        "AI models and never sold. Analysis is a deterministic rules engine — "
-        "every number is reproducible from your logged workouts. "
+        "AI models and never sold. Plateau Breaker is a guardrailed agent: "
+        "its measurements are deterministic — every number reproducible from "
+        "your logged workouts, zero hallucination — while the agent layer "
+        "watches for new workouts, reasons over the evidence, and writes "
+        "only what you approve. "
         "<a href='/privacy'>Privacy details</a>.</p>")
     return _page("Plateau Breaker Agent", body)
 
@@ -129,6 +135,46 @@ def _cards(props, form_action: str) -> str:
             "<button type='submit' style='font-size:17px;padding:12px 22px;"
             "background:#111;color:#fff;border:0;border-radius:8px'>"
             "Apply accepted changes</button></form>")
+
+
+DEMO_UID = "1c21db0a-ce48-472c-80dc-907be22ddada"  # plateaubreaker_dev
+
+
+def demo_page() -> bytes:
+    """Public read-only sample: the live test account's latest analysis,
+    so judges can see real evidence cards without connecting an account."""
+    cached = user_store.load_proposals(DEMO_UID)
+    if not cached:
+        return _page("Plateau Breaker — Sample",
+                     "<p>No sample analysis is available right now. "
+                     "<a href='/'>Back</a></p>")
+    cards = []
+    for p in cached["proposals"]:
+        color = ui_mod.STATUS_COLOR.get(p["status"], "#111")
+        ev = "".join(f"<li>{html.escape(e)}</li>" for e in p["evidence"])
+        cards.append(
+            f"<section style='border:1px solid #ddd;border-radius:10px;"
+            f"padding:14px 16px;margin:12px 0'>"
+            f"<h3 style='margin:0 0 4px'>{html.escape(p['exercise'])} "
+            f"<span style='color:{color}'>{p['status']}</span></h3>"
+            f"<ul style='margin:6px 0'>{ev}</ul>"
+            f"<p style='margin:6px 0'><strong>Proposed:</strong> "
+            f"{html.escape(p['change_summary'])}</p></section>")
+    stamp = html.escape(cached.get("generated_at") or "")
+    body = ("<h2>Plateau Breaker — Sample analysis (live test account)</h2>"
+            "<p>This is a real analysis of a live Hevy account, refreshed "
+            "automatically after every logged workout via webhook. In the "
+            "full flow, each proposed change carries a checkbox and nothing "
+            "is written until the account owner approves it item by item.</p>"
+            f"<p style='font-size:13px;color:#555'>Analysis generated "
+            f"{stamp}</p>" + "".join(cards) +
+            "<p style='margin:22px 0'><a href='/oauth/start' "
+            "style='font-size:17px;padding:12px 22px;background:#111;"
+            "color:#fff;border-radius:8px;text-decoration:none'>"
+            "Connect your Hevy account</a></p>"
+            "<p style='font-size:13px'><a href='/privacy'>Privacy — how "
+            "your Hevy data is used</a></p>")
+    return _page("Plateau Breaker — Sample analysis", body)
 
 
 def me_page(uid: str, refresh: bool) -> bytes:
